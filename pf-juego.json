@@ -1,0 +1,16 @@
+{
+  "id": "canta",
+  "name": "¡Canta!",
+  "emoji": "🎤",
+  "color": "#ff4fa3",
+  "group": "Música",
+  "order": 45,
+  "desc": "Karaoke que te dice si subir o bajar el tono. ¡Afiná, sumá fans y convertite en estrella!",
+  "tags": ["📱 Celu = micrófono", "🎵 8 canciones", "⚔️ Duelo", "🎯 Copiá la nota"],
+  "url": "https://canta.vercel.app",
+  "players": { "min": 1, "max": 8 },
+  "tv": "/?hub={code}",
+  "pad": "/?c={code}&hub={code}",
+  "solo": "/",
+  "offline": "/"
+}

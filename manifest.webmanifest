@@ -1,0 +1,2 @@
+{ "name": "¡Canta!", "short_name": "Canta", "start_url": "/", "display": "fullscreen", "background_color": "#ff6fb5", "theme_color": "#ff4fa3",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }
