@@ -1,6 +1,6 @@
 # ¡Canta! 🎤
 
-Karaoke familiar que también enseña a afinar: el micrófono detecta la nota que cantás y te dice **⬆️ más alto**, **⬇️ más bajo** o **✅ ¡así!**. Cada nota acertada suma puntos, fans y monedas. Parte del proyecto de juegos familiares (índice: https://pf-juegos.vercel.app).
+Karaoke familiar que también enseña a afinar: el micrófono detecta la nota que cantás y te dice **⬆️ más alto**, **⬇️ más bajo** o **✅ ¡así!**. Cada nota acertada suma puntos, fans y monedas. Parte del proyecto de juegos familiares (índice: https://pf-juegos.vercel.app). En línea: https://canta-dun.vercel.app
 
 ## Cómo se juega
 - **Solo (celu o compu):** el micrófono y la música son del mismo aparato. Funciona sin internet.
