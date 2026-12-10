@@ -1,6 +1,6 @@
 // ¡Canta! sin internet: guarda la página, las canciones, las letras de fuente y las librerías.
-const C = 'canta-v2';
-const CORE = ['/', '/songs.js', '/manifest.webmanifest', '/icon.svg',
+const C = 'canta-v3';
+const CORE = ['/', '/songs.js', '/lyrics-en.js', '/pf-lang.js', '/pf-lang-dict.js', '/manifest.webmanifest', '/icon.svg',
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
   'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js',
   'https://cdn.jsdelivr.net/npm/@fontsource/luckiest-guy@5.3.0/index.css',

@@ -134,6 +134,9 @@ body.teclas [data-k]::after{content:attr(data-k);position:absolute;top:-12px;lef
 @keyframes dna{50%{transform:translateY(8px)}}
 #lyr{flex:none;width:100%;display:flex;flex-direction:column;align-items:center;padding:1vmin 2vmin}
 #lyr .l1{display:block;text-align:center;background:#fff;border:4px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:.15em .6em;min-height:1.5em;font-family:var(--disp);font-size:min(7vmin,54px);max-width:96vw;line-height:1.25}
+#lyr .lT{text-align:center;font-family:var(--body);font-weight:700;font-size:min(4.2vmin,32px);color:#fff;-webkit-text-stroke:.5px var(--ink);text-shadow:2px 2px 0 var(--ink);margin:.25em 0 .1em;min-height:0}
+#lyr .lT:empty{display:none}
+#pLyrT{text-align:center;font-weight:700;font-size:17px;color:#fff;text-shadow:1px 1px 0 var(--ink);min-height:0}
 #lyr .l1 .le{margin-right:.3em;font-size:1.1em;font-family:var(--body);vertical-align:-.08em}
 #lyr .l2{margin-top:1vmin;font-family:var(--disp);font-size:min(4vmin,28px);color:#fff;-webkit-text-stroke:1px var(--ink);text-shadow:2px 2px 0 var(--ink);min-height:1.2em;text-align:center}
 .sy{color:var(--ink);transition:color .1s}
@@ -309,7 +312,7 @@ body.pad #rays{display:none}
 <section class="screen hidden" id="sing">
   <div id="stop"><button class="ib" data-act="pause" title="Pausa">⏸</button><div id="sTitle"></div><div id="sChips" style="display:flex"></div></div>
   <div id="lanes"><canvas id="cv"></canvas></div>
-  <div id="lyr"><div class="l1" id="l1"></div><div class="l2" id="l2"></div></div>
+  <div id="lyr"><div class="l1" id="l1" data-pfl-skip></div><div class="lT" id="lT" data-pfl-skip></div><div class="l2" id="l2" data-pfl-skip></div></div>
   <div id="stage"><div class="lights"></div><div id="stageDeco"></div><div id="fansBox"></div><div id="starBar"><i></i></div><div id="crowd"></div></div>
 </section>
 
@@ -350,8 +353,9 @@ body.pad #rays{display:none}
   <button class="big pk" id="pMicBtn">🎤 Activar micrófono</button>
   <div id="pFb" class="idle"><b>🎤</b><span></span></div>
   <div class="meter" style="width:100%"><i id="pLvl"></i></div>
-  <div id="pLyr"></div>
-  <div id="pLyr2"></div>
+  <div id="pLyr" data-pfl-skip></div>
+  <div id="pLyrT" data-pfl-skip></div>
+  <div id="pLyr2" data-pfl-skip></div>
   <div class="row"><button class="big" id="pNext">▶ Seguir</button><button class="pill" id="pKeysBtn">🔢 Control</button></div>
   <div id="pKeys" class="hidden"></div>
 </div>
@@ -359,6 +363,10 @@ body.pad #rays{display:none}
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="songs.js"></script>
+<script src="lyrics-en.js"></script>
+<script>window.PFL_CFG = { bottom: 10, left: 10 };</script>
+<script src="pf-lang-dict.js"></script>
+<script src="pf-lang.js"></script>
 <script>
 'use strict';
 /* ================= BASE ================= */
@@ -1158,6 +1166,8 @@ function updateLyrics(beat) {
     G.lyrLine = li; var line = L[li];
     var hw = '<span class="le">' + line.e + '</span>' + (G.song.id === 'repetir' ? '<span class="w" style="color:' + (line.call ? '#8b5cff' : '#ff4fa3') + '">' + (line.call ? 'Escuchá: ' : '¡Ahora vos! ') + '</span>' : '') + '<span class="w">'; line.syl.forEach(function (n, k) { hw += '<span class="sy' + (n.gold ? ' gold' : '') + '">' + esc(n.syl) + '</span>' + (n.join ? '' : '</span> <span class="w">'); }); $('#l1').innerHTML = hw + '</span>';
     $('#l2').innerHTML = L[li + 1] ? (L[li + 1].e + ' ' + L[li + 1].syl.map(function (n) { return esc(n.syl) + (n.join ? '' : ' '); }).join('')) : '';
+    G.lyrNow = line.syl.map(function (n) { return n.syl + (n.join ? '' : ' '); }).join('');
+    showLyrEn();
     G.sySpans = $$('#l1 .sy');
     G.singers.forEach(function (s) { if (s.src !== 'local') sendPad(s.src, { t: 'lyr', l: line.e + ' ' + line.syl.map(function (n) { return n.syl + (n.join ? '' : ' '); }).join(''), nl: L[li + 1] ? L[li + 1].syl.map(function (n) { return n.syl + (n.join ? '' : ' '); }).join('') : '' }); });
   }
@@ -1787,7 +1797,10 @@ document.addEventListener('visibilitychange', function () { if (document.hidden 
 
 /* ================= RED: TELE ================= */
 var peer = null, code = null;
-function goHub() { pads.forEach(function (p) { try { p.conn.send({ t: 'home' }); } catch (e) {} }); setTimeout(function () { location.href = HUB_URL + '/?tv'; }, 250); }
+// Debajo de la letra (que se canta en castellano) va la traducción en inglés si se eligió EN o Los dos.
+function showLyrEn() { var el = $('#lT'); if (!el) return; var t = G && G.lyrNow && PFL.lang !== 'es' ? cantaLyrEn(G.lyrNow) : ''; el.textContent = t ? '🇬🇧 ' + t : ''; }
+PFL.on(function (l) { showLyrEn(); pads.forEach(function (p) { try { if (p.conn.open) p.conn.send({ t: 'lang', lang: l }); } catch (e) {} }); });
+function goHub() { pads.forEach(function (p) { try { p.conn.send({ t: 'home' }); } catch (e) {} }); setTimeout(function () { location.href = PFL.u(HUB_URL + '/?tv'); }, 250); }
 function sendPad(id, m) { var p = pads.get(id); try { if (p && p.conn && p.conn.open) p.conn.send(m); } catch (e) {} }
 var bT = null;
 function broadcast() {
@@ -1829,13 +1842,14 @@ function onPad(conn, d) {
     var id = 'ph-' + String(d.pid || '').slice(0, 30), prev = pads.get(id);
     pads.set(id, { id: id, name: String(d.name || 'Cantante').slice(0, 12), av: String(d.av || '🙂').slice(0, 4), conn: conn, ready: true, pitch: { m: 0, v: 0, t: 0 } });
     newProfile(pads.get(id).name, pads.get(id).av, id); save();
-    conn.send({ t: 'welcome', id: id });
+    conn.send({ t: 'welcome', id: id, lang: PFL.lang });
     if (!prev) { toast('📱 ' + esc(d.av) + ' ' + esc(d.name) + ' se sumó'); SFX.ok(); }
     if (G && !G.players.some(function (p) { return p.id === id; })) G.players.push({ id: id, name: pads.get(id).name, av: pads.get(id).av, phone: true, color: PCOLORS[G.players.length % PCOLORS.length], total: 0 });
     refreshUI(); return;
   }
   var p = null; pads.forEach(function (x) { if (x.conn === conn) p = x; }); if (!p) return;
   if (d.t === 'p') { p.pitch = { m: +d.m || 0, v: +d.v || 0, t: performance.now() }; return; }
+  if (d.t === 'lang') { PFL.set(d.lang); return; }
   if (d.t === 'next') { var b = !$('#ov').classList.contains('hidden') ? $('#ov .big') : $('#' + cur + ' .big'); if (b) b.click(); return; }
   if (d.t === 'key') { if (/^[0-9]$/.test(d.k)) pressDigit(d.k); else if (d.k === 'back') pressBack(); return; }
 }
@@ -1847,11 +1861,14 @@ function startPad(c0) {
   $('#pad').classList.remove('hidden');
   if (HUB) $('#pHub').classList.remove('hidden');
   $('#pad header').appendChild($('#fsBtn'));
-  function goHubPad() { location.href = HUB_URL + '/?j=' + HUB; }
+  function goHubPad() { location.href = PFL.u(HUB_URL + '/?j=' + HUB); }
   var pid = localStorage.getItem('canta-pid'); if (!pid) { pid = Math.random().toString(36).slice(2, 10); localStorage.setItem('canta-pid', pid); }
   var me = { name: QS.get('pn') || localStorage.getItem('canta-name') || '', av: QS.get('pa') || localStorage.getItem('canta-av') || '' };
   var conn = null, connected = false, tries = 0, st = { s: '' }, singing = false, peerP;
   function send(m) { try { if (conn && conn.open) conn.send(m); } catch (e) {} }
+  var padLyr = '';
+  function padLyrEn() { var t = padLyr && PFL.lang !== 'es' ? cantaLyrEn(padLyr) : ''; $('#pLyrT').textContent = t ? '🇬🇧 ' + t : ''; }
+  PFL.on(function (l, silent) { padLyrEn(); if (!silent) send({ t: 'lang', lang: l }); });
   function render() {
     $('#pAv').textContent = me.av || '🙂'; $('#pName').textContent = me.name || 'Cantante';
     $('#pDot').className = 'dot' + (connected ? ' ok' : '');
@@ -1904,8 +1921,10 @@ function startPad(c0) {
     c.on('data', function (m) {
       if (m.t === 'st') { st = m; if (!singing) setFb(''); render(); }
       else if (m.t === 'fb') { setFb(m.a); }
-      else if (m.t === 'lyr') { $('#pLyr').textContent = m.l; $('#pLyr2').textContent = m.nl || ''; }
-      else if (m.t === 'sing') { singing = m.on; if (!m.on) { setFb(''); $('#pLyr').textContent = ''; $('#pLyr2').textContent = ''; } }
+      else if (m.t === 'lyr') { $('#pLyr').textContent = m.l; $('#pLyr2').textContent = m.nl || ''; padLyr = m.l; padLyrEn(); }
+      else if (m.t === 'lang') PFL.set(m.lang, true);
+      else if (m.t === 'welcome' && m.lang) PFL.set(m.lang, true);
+      else if (m.t === 'sing') { singing = m.on; if (!m.on) { setFb(''); $('#pLyr').textContent = ''; $('#pLyr2').textContent = ''; padLyr = ''; padLyrEn(); } }
       else if (m.t === 'ask') { vib([80, 40, 80]); if (!localMic.on) toast('🎤 Tocá “Activar micrófono” para cantar', 4000); }
       else if (m.t === 'vib') vib(m.p);
       else if (m.t === 'home' && HUB) goHubPad();
